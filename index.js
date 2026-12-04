@@ -1,0 +1,67 @@
+import express from "express";
+import cors from "cors";
+import { MongoClient, ObjectId } from "mongodb";
+import "dotenv/config";
+
+const app = express();
+const PORT = process.env.PORT || 6969;
+
+// Middleware
+app.use(express.json());
+app.use(cors());
+
+// MongoDB connection URI
+const client = new MongoClient(`${process.env.MONGODB_URL}`);
+
+export async function connectToMongoDB() {
+  try {
+    await client.connect();
+    console.log("You successfully connected to MongoDB!");
+    return client;
+  } catch (err) {
+    console.dir(err);
+  }
+}
+
+const mongodb = await connectToMongoDB();
+const db = mongodb.db("travel");
+const destinationsCollection = db.collection("destinations");
+
+app.post("/add-destination", async (req, res) => {
+  const data = req.body;
+  const result = await destinationsCollection.insertOne(data);
+  console.log(data);
+  res.send({ message: "Destination added successfully", data: result });
+});
+
+app.get("/destinations", async (req, res) => {
+  const result = await destinationsCollection.find().toArray();
+  res.send(result);
+});
+
+app.get("/destinations/:id", async (req, res) => {
+  try {
+    const id = req.params.id;
+
+    const result = await destinationsCollection.findOne({
+      _id: new ObjectId(id),
+    });
+
+    if (result) {
+      res.json(result);
+    } else {
+      res.status(404).json({ message: "Destination not found" });
+    }
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+});
+
+app.get("/", (req, res) => {
+  res.send("Hello from the server side");
+});
+
+app.listen(PORT, () => {
+  console.log(`Server is running on port ${PORT}`);
+});
