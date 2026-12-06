@@ -58,6 +58,28 @@ app.get("/destinations/:id", async (req, res) => {
   }
 });
 
+app.put("/destinations/:id", async (req, res) => {
+  try {
+    const id = req.params.id;
+    const { _id, ...data } = req.body;
+
+    const result = await destinationsCollection.updateOne(
+      { _id: new ObjectId(id) },
+      { $set: data },
+    );
+
+    if (result.matchedCount === 0) {
+      res.status(404).json({ message: "Destination not found" });
+      return;
+    }
+
+    res.send({ message: "Destination updated successfully", data: result });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+});
+
 app.get("/", (req, res) => {
   res.send("Hello from the server side");
 });
