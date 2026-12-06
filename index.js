@@ -80,6 +80,14 @@ app.put("/destinations/:id", async (req, res) => {
   }
 });
 
+app.delete("/destinations/:id", async (req, res) => {
+  const id = req.params.id;
+  const result = await destinationsCollection.deleteOne({
+    _id: new ObjectId(id),
+  });
+  res.send(result);
+});
+
 app.get("/", (req, res) => {
   res.send("Hello from the server side");
 });
