@@ -26,12 +26,19 @@ export async function connectToMongoDB() {
 const mongodb = await connectToMongoDB();
 const db = mongodb.db("travel");
 const destinationsCollection = db.collection("destinations");
+const bookingsCollection = db.collection("my-bookings");
 
 app.post("/add-destination", async (req, res) => {
   const data = req.body;
   const result = await destinationsCollection.insertOne(data);
   console.log(data);
   res.send({ message: "Destination added successfully", data: result });
+});
+
+app.post("/bookings", async (req, res) => {
+  const data = req.body;
+  const result = await bookingsCollection.insertOne(data);
+  res.send(result);
 });
 
 app.get("/destinations", async (req, res) => {
